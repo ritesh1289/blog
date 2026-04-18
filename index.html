@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Transcendental Equations in Computer Mathematics</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;1,8..60,300&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink:      #1a1410;
+      --paper:    #f5f0e8;
+      --cream:    #ede7d9;
+      --sienna:   #8b3a1e;
+      --gold:     #b5882c;
+      --muted:    #6b5f52;
+      --rule:     #c8bfaf;
+      --code-bg:  #262018;
+      --code-fg:  #e8d9b8;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--paper);
+      color: var(--ink);
+      font-family: 'Source Serif 4', Georgia, serif;
+      font-size: 18px;
+      line-height: 1.8;
+      min-height: 100vh;
+    }
+
+    /* ── Grain overlay ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 0;
+    }
+
+    /* ── Header ── */
+    header {
+      position: relative;
+      background: var(--ink);
+      color: var(--paper);
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .header-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 72px 48px 60px;
+      position: relative;
+    }
+
+    /* decorative math symbols background */
+    .header-deco {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 40px;
+      pointer-events: none;
+      opacity: 0.06;
+      font-family: 'Playfair Display', serif;
+      font-size: 180px;
+      font-style: italic;
+      letter-spacing: -10px;
+      color: var(--gold);
+      user-select: none;
+    }
+
+    .eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .eyebrow::after {
+      content: '';
+      display: block;
+      width: 50px;
+      height: 1px;
+      background: var(--gold);
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(32px, 5vw, 54px);
+      font-weight: 900;
+      line-height: 1.15;
+      letter-spacing: -0.5px;
+      color: var(--paper);
+      margin-bottom: 28px;
+    }
+
+    .byline {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      color: var(--rule);
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    .byline span::before {
+      content: '→ ';
+      color: var(--gold);
+    }
+
+    /* ── Progress bar ── */
+    #progress {
+      position: fixed; top: 0; left: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--sienna), var(--gold));
+      width: 0%;
+      z-index: 999;
+      transition: width 0.1s;
+    }
+
+    /* ── Nav sidebar stripe ── */
+    .layout {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      max-width: 1080px;
+      margin: 0 auto;
+      gap: 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    aside {
+      padding: 56px 0 56px 32px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .toc-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .toc a {
+      display: block;
+      font-family: 'Source Serif 4', serif;
+      font-size: 13px;
+      color: var(--muted);
+      text-decoration: none;
+      padding: 6px 0;
+      border-left: 2px solid transparent;
+      padding-left: 14px;
+      transition: all 0.2s;
+      line-height: 1.4;
+    }
+    .toc a:hover, .toc a.active {
+      color: var(--sienna);
+      border-left-color: var(--sienna);
+    }
+
+    /* ── Main content ── */
+    main {
+      padding: 56px 48px 80px 48px;
+      border-left: 1px solid var(--rule);
+      min-height: 100vh;
+    }
+
+    /* sections */
+    section {
+      margin-bottom: 64px;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    section.visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--ink);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+    }
+
+    .section-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--gold);
+      letter-spacing: 0.1em;
+      flex-shrink: 0;
+    }
+
+    hr.rule {
+      border: none;
+      border-top: 1px solid var(--rule);
+      margin-bottom: 28px;
+    }
+
+    p { margin-bottom: 18px; color: #2e2620; }
+
+    /* blockquote */
+    blockquote {
+      margin: 32px 0;
+      padding: 20px 28px;
+      border-left: 4px solid var(--sienna);
+      background: var(--cream);
+      position: relative;
+    }
+    blockquote::before {
+      content: '\201C';
+      font-family: 'Playfair Display', serif;
+      font-size: 80px;
+      color: var(--sienna);
+      opacity: 0.15;
+      position: absolute;
+      top: -10px; left: 10px;
+      line-height: 1;
+    }
+    blockquote p {
+      font-style: italic;
+      font-size: 17px;
+      color: var(--ink);
+      margin: 0;
+      position: relative;
+    }
+    blockquote cite {
+      display: block;
+      margin-top: 10px;
+      font-style: normal;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+    }
+
+    /* list */
+    ul {
+      list-style: none;
+      margin: 16px 0 24px;
+      padding: 0;
+    }
+    ul li {
+      padding: 7px 0 7px 28px;
+      position: relative;
+      color: #2e2620;
+      border-bottom: 1px solid var(--cream);
+    }
+    ul li::before {
+      content: '◆';
+      position: absolute; left: 0;
+      color: var(--gold);
+      font-size: 9px;
+      top: 12px;
+    }
+
+    /* inline code / equation */
+    code {
+      font-family: 'JetBrains Mono', monospace;
+      background: var(--code-bg);
+      color: var(--code-fg);
+      padding: 3px 8px;
+      border-radius: 3px;
+      font-size: 15px;
+    }
+
+    /* callout box */
+    .callout {
+      background: var(--ink);
+      color: var(--paper);
+      padding: 28px 32px;
+      margin: 28px 0;
+      border-radius: 2px;
+    }
+    .callout .callout-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+    .callout p { color: #d4c9b8; margin: 0; font-size: 16px; }
+
+    /* methods grid */
+    .methods-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .method-card {
+      background: var(--cream);
+      border: 1px solid var(--rule);
+      padding: 20px 18px;
+      border-radius: 2px;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .method-card:hover {
+      border-color: var(--sienna);
+      transform: translateY(-3px);
+    }
+    .method-card .method-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--gold);
+      letter-spacing: 0.15em;
+      margin-bottom: 8px;
+    }
+    .method-card h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    /* resources list */
+    .resource-link {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--rule);
+      text-decoration: none;
+      color: var(--ink);
+      transition: color 0.2s;
+    }
+    .resource-link:last-child { border-bottom: none; }
+    .resource-link:hover { color: var(--sienna); }
+    .resource-link .arrow {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--gold);
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+    .resource-link .res-title { font-weight: 400; font-size: 16px; }
+    .resource-link .res-src {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* ── Footer ── */
+    footer {
+      background: var(--ink);
+      color: var(--muted);
+      text-align: center;
+      padding: 40px 32px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      position: relative; z-index: 1;
+    }
+    footer a {
+      color: var(--gold);
+      text-decoration: none;
+    }
+    footer a:hover { text-decoration: underline; }
+
+    /* ── Responsive ── */
+    @media (max-width: 720px) {
+      .layout { grid-template-columns: 1fr; }
+      aside { display: none; }
+      main { padding: 36px 24px 60px; border-left: none; }
+      .header-inner { padding: 48px 24px 40px; }
+      .methods-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="progress"></div>
+
+<!-- ══ HEADER ══ -->
+<header>
+  <div class="header-inner">
+    <div class="header-deco">∑∫</div>
+    <div class="eyebrow">Computer Mathematics</div>
+    <h1>Understanding Transcendental<br>Equations</h1>
+    <div class="byline">
+      <span>Presented by: Vijay</span>
+      <span>Roll No: 18079</span>
+    </div>
+  </div>
+</header>
+
+<!-- ══ BODY ══ -->
+<div class="layout">
+
+  <!-- Sidebar TOC -->
+  <aside>
+    <div class="toc-label">Contents</div>
+    <nav class="toc">
+      <a href="#s1">What Are They?</a>
+      <a href="#s2">Numerical Methods</a>
+      <a href="#s3">Applications</a>
+      <a href="#s4">Challenges</a>
+      <a href="#s5">Practical Example</a>
+      <a href="#s6">Further Reading</a>
+    </nav>
+  </aside>
+
+  <!-- Main -->
+  <main>
+
+    <!-- Section 1 -->
+    <section id="s1">
+      <h2><span class="section-num">01 —</span> What Are Transcendental Equations?</h2>
+      <hr class="rule"/>
+      <p>
+        Transcendental equations involve functions that cannot be expressed algebraically,
+        such as exponential, logarithmic, or trigonometric functions. These equations often
+        require numerical methods to find solutions, as they do not have a closed-form solution.
+      </p>
+      <blockquote>
+        <p>A transcendental equation contains a transcendental function, and solving it often requires iterative numerical methods.</p>
+        <cite>— Mathematical Theory</cite>
+      </blockquote>
+    </section>
+
+    <!-- Section 2 -->
+    <section id="s2">
+      <h2><span class="section-num">02 —</span> Numerical Methods for Solving</h2>
+      <hr class="rule"/>
+      <p>Transcendental equations can be solved using various numerical methods. The most common methods include:</p>
+
+      <div class="methods-grid">
+        <div class="method-card">
+          <div class="method-num">METHOD 01</div>
+          <h3>Newton-Raphson Method</h3>
+        </div>
+        <div class="method-card">
+          <div class="method-num">METHOD 02</div>
+          <h3>Bisection Method</h3>
+        </div>
+        <div class="method-card">
+          <div class="method-num">METHOD 03</div>
+          <h3>Fixed-Point Iteration</h3>
+        </div>
+      </div>
+
+      <div class="callout">
+        <div class="callout-label">Example</div>
+        <p>The Newton-Raphson method uses an initial guess and refines it iteratively to converge closer to the solution.</p>
+      </div>
+
+      <blockquote>
+        <p>Numerical methods provide solutions to transcendental equations that are not easily solvable algebraically.</p>
+        <cite>— Applied Mathematics</cite>
+      </blockquote>
+    </section>
+
+    <!-- Section 3 -->
+    <section id="s3">
+      <h2><span class="section-num">03 —</span> Applications in Computing</h2>
+      <hr class="rule"/>
+      <p>
+        Transcendental equations are vital in many computing fields. For example, in cryptography,
+        they help generate secure encryption keys, and in signal processing, they are used in
+        Fourier transforms to analyze frequencies.
+      </p>
+      <ul>
+        <li>Modeling electrical circuits</li>
+        <li>Algorithmic trading</li>
+        <li>Control systems</li>
+        <li>Cryptographic key generation</li>
+        <li>Fourier transform analysis</li>
+      </ul>
+    </section>
+
+    <!-- Section 4 -->
+    <section id="s4">
+      <h2><span class="section-num">04 —</span> Challenges in Solving</h2>
+      <hr class="rule"/>
+      <p>Solving transcendental equations is not without its challenges. Some common issues include:</p>
+      <ul>
+        <li>Slow convergence of iterative methods</li>
+        <li>Choosing appropriate initial guesses</li>
+        <li>Accumulation of errors during computation</li>
+      </ul>
+      <p>Despite these challenges, various techniques and optimizations exist to handle them efficiently in practical applications.</p>
+      <blockquote>
+        <p>The key to solving transcendental equations lies in the careful selection of numerical methods and optimization of initial values.</p>
+        <cite>— Computational Science</cite>
+      </blockquote>
+    </section>
+
+    <!-- Section 5 -->
+    <section id="s5">
+      <h2><span class="section-num">05 —</span> Practical Example</h2>
+      <hr class="rule"/>
+      <p>Consider the equation:</p>
+      <div style="text-align:center; margin: 28px 0;">
+        <code>sin(x) − x = 0</code>
+      </div>
+      <p>
+        This is a transcendental equation that can be solved using numerical methods.
+        Applying the Newton-Raphson method iteratively gives an approximation of the
+        root of the equation, converging towards the true solution with each step.
+      </p>
+    </section>
+
+    <!-- Section 6 -->
+    <section id="s6">
+      <h2><span class="section-num">06 —</span> Further Reading &amp; Resources</h2>
+      <hr class="rule"/>
+      <p>If you're interested in deepening your understanding of transcendental equations, explore these resources:</p>
+
+      <a href="https://en.wikipedia.org/wiki/Transcendental_equation" target="_blank" class="resource-link">
+        <span class="arrow">↗</span>
+        <div>
+          <div class="res-title">Wikipedia — Transcendental Equations</div>
+          <div class="res-src">en.wikipedia.org</div>
+        </div>
+      </a>
+      <a href="https://www.mathworks.com/help/matlab/matlab-math/solve-transcendental-equations.html" target="_blank" class="resource-link">
+        <span class="arrow">↗</span>
+        <div>
+          <div class="res-title">MathWorks — Solving Transcendental Equations</div>
+          <div class="res-src">mathworks.com</div>
+        </div>
+      </a>
+      <a href="https://www.khanacademy.org" target="_blank" class="resource-link">
+        <span class="arrow">↗</span>
+        <div>
+          <div class="res-title">Khan Academy — Transcendental Equations</div>
+          <div class="res-src">khanacademy.org</div>
+        </div>
+      </a>
+    </section>
+
+  </main>
+</div>
+
+<!-- ══ FOOTER ══ -->
+<footer>
+  <p>© 2026 Transcendental Equations Blog. All rights reserved.</p>
+  <p style="margin-top:8px;">
+    <a href="https://en.wikipedia.org/wiki/Transcendental_equation" target="_blank">Learn More →</a>
+  </p>
+</footer>
+
+<script>
+  // ── Reading progress bar ──
+  const prog = document.getElementById('progress');
+  window.addEventListener('scroll', () => {
+    const total = document.body.scrollHeight - window.innerHeight;
+    prog.style.width = (window.scrollY / total * 100) + '%';
+  });
+
+  // ── Scroll-triggered section reveal ──
+  const sections = document.querySelectorAll('section');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) e.target.classList.add('visible');
+    });
+  }, { threshold: 0.12 });
+  sections.forEach(s => observer.observe(s));
+
+  // ── TOC active link ──
+  const tocLinks = document.querySelectorAll('.toc a');
+  const sectionEls = Array.from(document.querySelectorAll('section[id]'));
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sectionEls.forEach(s => {
+      if (window.scrollY + 160 >= s.offsetTop) current = s.id;
+    });
+    tocLinks.forEach(a => {
+      a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+    });
+  });
+</script>
+</body>
+</html>
